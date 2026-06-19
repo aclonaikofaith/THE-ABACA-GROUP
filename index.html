@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signing Privilege Menu — TAG</title>
+<style>
+  :root{
+    --ink:#1c1c1c;
+    --paper:#d8d8d6;
+    --line:#bdbdbb;
+    --accent:#1c1c1c;
+    --accent-soft:#e4e4e2;
+    --muted:#5c5c5a;
+    --card:#f0f0ee;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  header{
+    padding:32px 24px 20px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+  }
+  header h1{
+    margin:0 0 4px;
+    font-size:1.6rem;
+    letter-spacing:0.01em;
+  }
+  header p{
+    margin:0;
+    color:var(--muted);
+    font-size:0.95rem;
+  }
+  .brand-bar{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    padding:20px 16px;
+    max-width:900px;
+    margin:0 auto;
+  }
+  .brand-btn{
+    border:1.5px solid var(--ink);
+    background:#000000;
+    color:#ffffff;
+    padding:12px 22px;
+    border-radius:999px;
+    font-size:0.95rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .brand-btn:hover{
+    background:#2b2b2b;
+  }
+  .brand-btn.active{
+    background:#ffffff;
+    border-color:var(--ink);
+    color:#000000;
+  }
+  main{
+    max-width:1000px;
+    margin:0 auto;
+    padding:8px 20px 60px;
+  }
+  .menu-panel{
+    display:none;
+  }
+  .menu-panel.active{
+    display:block;
+    animation:fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(4px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .menu-title{
+    font-size:1.3rem;
+    font-weight:700;
+    margin:28px 0 14px;
+    color:var(--accent);
+  }
+  .groups{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:16px;
+  }
+  .group-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .group-card h3{
+    margin:0;
+    background:#000000;
+    color:#ffffff;
+    padding:10px 16px;
+    font-size:0.85rem;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+  .group-card ul{
+    margin:0;
+    padding:6px 0;
+    list-style:none;
+  }
+  .group-card li{
+    padding:8px 16px;
+    font-size:0.95rem;
+    border-bottom:1px solid var(--line);
+  }
+  .group-card li:last-child{
+    border-bottom:none;
+  }
+  .bev-section{
+    margin-top:40px;
+  }
+  .bev-section h2{
+    font-size:1.1rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    border-top:2px solid var(--line);
+    padding-top:24px;
+    margin-bottom:14px;
+  }
+  .bev-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:10px;
+  }
+  .bev-grid .item{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:0.92rem;
+  }
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.8rem;
+    padding:20px;
+  }
+  @media (max-width:520px){
+    .brand-btn{padding:10px 16px; font-size:0.88rem;}
+    header h1{font-size:1.3rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Signing Privilege Menu</h1>
+  <p>Select a brand to view items eligible for managers' signing privilege</p>
+</header>
+
+<div class="brand-bar" id="brandBar"></div>
+
+<main id="main"></main>
+
+<footer>The Abaca Group — Internal Use Only</footer>
+
+<script>
+const beverages = [
+  "Espresso Doppio","Cafe Latte (Hot/Iced)",
+  "Cafe Americano (Hot/Iced)","Cappuccino (Hot/Iced)",
+  "Chocolate (Hot/Iced)","Bottled Cold Black",
+  "Watermelon Juice","Aerocano",
+  "Watermelon Mint Lemon","Pineapple Juice",
+  "St James (500ml)","Calamansi Juice (Hot/Iced)",
+  "Lemon Iced Tea",
+  "Turmeric Latte",
+  "Alkaline Water (500ml)"
+];
+
+const data = {
+  "Abaca Baking Company": {
+    "Our Breakfast Sandwich": ["Country Sausage"],
+    "Our Croissant Sandwich": ["Ham"],
+    "Brunch": ["American Omelette (Ham)","Four Egg Scramble"],
+    "Add Ons": ["Country Sausage - 1 pc","One Egg"],
+    "Eggs Benedict": ["Traditional Eggs Ben (Ham)"],
+    "Breakfast Fried Rice": ["Country Sausage"],
+    "Waffles": ["Naked"],
+    "Bagel Sandwiches": ["Bagel Deluxe (Traditional)"],
+    "Schmears & Spreads": ["Philadelphia Cream Cheese"],
+    "Soups & Salads": ["Roasted Tomato Soup","Our Clam & Corn Chowder"],
+    "Add-Ons ": ["Herb Roasted Chicken Breast"],
+    "Burgers & Toasties": ["Tuna Melt"],
+    "Add Fries Or Mashed Potatoes": ["French Fries"],
+    "Pasta": ["Alfredo","Vodka Rigatoni","Pasta Bolognese"],
+    "Bagel Sandwiches ": ["Deli Special","Veggie"],
+    "Hash Browns": ["2's"],
+    "Bread": ["Bread - Bagel - Everything","Bread - Bagel - Plain","Bread - Bagel - Sesame"],
+    "Laminate - 1 pc Per Category A Day": ["Laminate - Croissant - Ham & Cheese","Laminate - Croissant - Pan Au Chocolat","Laminate - Croissant - Plain","Laminate - Danish - Cinnamon Raisin","Laminate - Danish - Cream Cheese","Laminate - Danish - Daily"],
+    "Cake - 1 pc Per Category A Day": ["Cake - Bar - Brownie - Plain","Cake - Cupcake - Trailer Trash","Cake - Lamington","Cake - Slice - Banana"]
+  },
+  "Tavolata": {
+    "Antipasti": ["Schiacciata","Tuscan Soup","Crispy Chicken","Chicken Liver Pate"],
+    "Salads": ["Romaine"],
+    "Pasta": ["Bucatini Amatriciana","Rigatoni Vodka","Fettucine Bolognaise","Spaghetti Puttanesca"],
+    "Hand Tossed Pizzas": ["Margherita","Formaggi","Diavola","Fennel Sausage"],
+    "Desserts": ["Choco Torte","Creme Brulee"]
+  },
+  "Phat Pho": {
+    "Salads": ["Tofu & Cucumber Salad","Chicken and Cabbage"],
+    "Eggrolls": ["Eggroll 3"],
+    "Satays": ["Pork Satay 5's","Chicken Satay 5's","Beef Satay 5's"],
+    "Cold Noodle Bowl": ["Chicken Bun","Pork Bun","Meatball Bun"],
+    "Summer Rolls": ["Shrimp","Tofu","Pork","Chicken"],
+    "Mains/Specialty of the House": ["Com Chien","Chicken Wings","Banh Mi Chicken","Banh Mi Pork"],
+    "Soup": ["Pho Bo S","Pho Bo Vien S","Pho Ga S"],
+    "Congee": ["Chicken S","Beef S"],
+    "Vegetables": ["Kangkong","Mixed Veg"]
+  },
+  "HWKR": {
+    "Small Plates": ["Satay Ayam","Spring Rolls","Dumplings","Chicken Wings","Green Papaya Salad","Kachumber Salad"],
+    "For The Table": ["Nasi Lemak"],
+    "Curries & Braises": ["Chana Dal","Yellow Dal"],
+    "Rice": ["Nasi Goreng"],
+    "Noodles": ["Char Kway Teow","Mee Goreng"],
+    "Vegetables & Sides": ["Bok Choy","Kang Kong","Pandan Rice","Prawn Crackers"]
+  },
+  "The Bakery": {
+    "Starters, Soups & Salad": ["Tomato Soup","Clam Chowder","Fruit Bowl","Caesar Salad","Bakery Salad","Bistro Fries","Naked French Fries"],
+    "Flatbreads": ["Margherita"],
+    "Sandwiches": ["Ham & Cheese Melt"],
+    "Mains": ["Pasta Alfredo","Pasta Bolognese","Rigatoni Ala Vodka"]
+  },
+  "Halina / The Grounds": {
+    "Bowls": ["Kinilaw Na Langka","Eggplant Ensalada","Salted Egg Salad","Tokwa at Baboy"],
+    "From the Grill": ["Chicken Leg Quarter","Pork BBQ (3 pcs)","Chorizo de Cebu (3pcs)","Cheesedog (3pcs)"],
+    "Rice": ["Steamed Rice","Garlic"],
+    "Native Set Menu": ["Native Set Pork BBQ","Native Set Chorizo","Native Set Chicken Inasal","Native Set Pork Humba","Native Set Chicken Adobo sa Gata"]
+  }
+};
+
+const brandBar = document.getElementById('brandBar');
+const main = document.getElementById('main');
+const brands = Object.keys(data);
+
+function renderBeverages(){
+  return `
+    <div class="bev-section">
+      <h2>Beverage Menu</h2>
+      <div class="bev-grid">
+        ${beverages.map(b => `<div class="item">${b}</div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderBrandPanel(brand){
+  const groups = data[brand];
+  const groupHtml = Object.entries(groups).map(([groupName, items]) => {
+    const cleanName = groupName.trim();
+    const itemsHtml = items.length
+      ? items.map(i => `<li>${i}</li>`).join('')
+      : `<li style="color:var(--muted); font-style:italic;">No items listed</li>`;
+    return `
+      <div class="group-card">
+        <h3>${cleanName}</h3>
+        <ul>${itemsHtml}</ul>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="menu-panel" id="panel-${brand}">
+      <div class="menu-title">${brand}</div>
+      <div class="groups">${groupHtml}</div>
+      ${renderBeverages()}
+    </div>
+  `;
+}
+
+brands.forEach((brand, idx) => {
+  const btn = document.createElement('button');
+  btn.className = 'brand-btn' + (idx === 0 ? ' active' : '');
+  btn.textContent = brand;
+  btn.dataset.brand = brand;
+  btn.addEventListener('click', () => selectBrand(brand));
+  brandBar.appendChild(btn);
+
+  main.insertAdjacentHTML('beforeend', renderBrandPanel(brand));
+});
+
+function selectBrand(brand){
+  document.querySelectorAll('.brand-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.brand === brand);
+  });
+  document.querySelectorAll('.menu-panel').forEach(p => {
+    p.classList.toggle('active', p.id === `panel-${brand}`);
+  });
+}
+
+// Activate first brand by default
+selectBrand(brands[0]);
+</script>
+
+</body>
+</html>
