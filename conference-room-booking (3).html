@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conference Room — TAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F3EC;
+    --surface:#FFFFFF;
+    --ink:#1E2A22;
+    --ink-soft:#5C6B60;
+    --primary:#2F4A3B;
+    --primary-dim:#3E5F4C;
+    --accent:#C99A3B;
+    --accent-dark:#A87E2A;
+    --line:#DEDACB;
+    --danger:#B5473A;
+    --grid-empty:#FBFAF6;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3{font-family:'Fraunces',serif;margin:0;}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 80px;}
+
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:26px;flex-wrap:wrap;}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-dark);font-weight:600;margin-bottom:6px;}
+  header.top h1{font-size:30px;color:var(--primary);font-weight:700;}
+  header.top p{margin:4px 0 0;color:var(--ink-soft);font-size:14px;}
+  .btn{border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;font-size:14px;border-radius:8px;padding:11px 18px;transition:transform .08s ease, box-shadow .15s ease;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--accent);color:#2B1F08;}
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--primary);}
+
+  .weeknav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .weeknav .range{font-size:15px;font-weight:600;color:var(--primary);}
+  .weeknav .navbtns{display:flex;gap:8px;}
+  .iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:14px;color:var(--primary);}
+  .iconbtn:hover{background:var(--primary);color:#fff;}
+
+  .gridcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:34px;}
+  .schedule{display:grid;grid-template-columns:56px repeat(7,1fr);}
+  .schedule .corner{background:var(--primary);}
+  .schedule .daycol{background:var(--primary);color:#fff;text-align:center;padding:10px 4px;border-left:1px solid rgba(255,255,255,.12);}
+  .schedule .daycol .dname{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;}
+  .schedule .daycol .dnum{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin-top:2px;}
+  .schedule .daycol.today{background:var(--accent-dark);}
+  .hourlabel{font-size:11px;color:var(--ink-soft);padding:6px 6px 0 0;text-align:right;border-top:1px solid var(--line);}
+  .cell{border-top:1px solid var(--line);border-left:1px solid var(--line);min-height:34px;position:relative;background:var(--grid-empty);cursor:pointer;}
+  .cell:hover{background:#F0ECDD;}
+  .cell.booked{cursor:default;background:transparent;}
+  .cell.past{background:#F0EEE6;cursor:not-allowed;}
+  .cell.past:hover{background:#F0EEE6;}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--primary);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .2s ease, transform .2s ease;z-index:100;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .block{position:absolute;left:2px;right:2px;top:1px;bottom:1px;border-radius:5px;padding:3px 5px;font-size:10.5px;line-height:1.25;color:#fff;overflow:hidden;cursor:pointer;}
+  .block strong{display:block;font-size:11px;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px;padding:12px 14px;border-top:1px solid var(--line);background:#FBFAF6;font-size:12px;color:var(--ink-soft);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  .listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .listhead h2{font-size:19px;color:var(--primary);}
+  .booking-row{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;}
+  .booking-row .meta{font-size:13px;color:var(--ink-soft);margin-top:3px;}
+  .booking-row .dept{font-weight:600;color:var(--ink);}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:12px;background:#EFEAD9;color:var(--primary);margin-right:5px;margin-top:5px;}
+  .empty{color:var(--ink-soft);font-size:14px;padding:20px 4px;}
+
+  .del{background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;}
+  .del:hover{text-decoration:underline;}
+
+  .overlay{position:fixed;inset:0;background:rgba(30,42,34,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .modal{background:var(--surface);border-radius:14px;max-width:460px;width:100%;padding:26px 26px 22px;max-height:90vh;overflow-y:auto;}
+  .modal h2{font-size:21px;color:var(--primary);margin-bottom:16px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px;}
+  .field input[type=text], .field input[type=date], .field input[type=number], .field select, .field textarea{
+    width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font-family:'Inter',sans-serif;font-size:14px;background:#FCFBF8;color:var(--ink);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .check{display:flex;align-items:center;gap:7px;font-size:13.5px;background:#FBFAF6;border:1px solid var(--line);border-radius:7px;padding:8px 10px;}
+  .check input{width:15px;height:15px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+  .errmsg{background:#FCEDEA;color:var(--danger);border:1px solid #F0C6BE;border-radius:7px;padding:9px 11px;font-size:13px;margin-bottom:12px;display:none;}
+  .loading{padding:40px;text-align:center;color:var(--ink-soft);font-size:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">The Abaca Group · Office</div>
+      <h1>Conference Room Booking</h1>
+      <p>See what's open, then reserve the room in a minute.</p>
+    </div>
+    <button class="btn btn-primary" id="openBookBtn">+ New Booking</button>
+  </header>
+
+  <div class="weeknav">
+    <div class="navbtns">
+      <button class="iconbtn" id="prevWeek">‹</button>
+      <button class="iconbtn" id="nextWeek">›</button>
+    </div>
+    <div class="range" id="weekRange">—</div>
+    <button class="btn btn-ghost" id="todayBtn">Today</button>
+  </div>
+
+  <div class="gridcard">
+    <div id="setupBanner" style="display:none;padding:14px 16px;background:#FCEDEA;color:var(--danger);font-size:13.5px;border-bottom:1px solid #F0C6BE;">
+      Bookings aren't connecting to the shared Google Sheet yet — open the HTML file and paste your Apps Script Web App URL into the <code>WEBAPP_URL</code> line near the top of the script.
+    </div>
+    <div id="scheduleGrid"><div class="loading">Loading schedule…</div></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="listhead">
+    <h2>Upcoming bookings</h2>
+  </div>
+  <div id="bookingList"><div class="loading">Loading bookings…</div></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay" style="display:none;">
+  <div class="modal">
+    <h2>Reserve the conference room</h2>
+    <div class="errmsg" id="errmsg"></div>
+    <form id="bookForm">
+      <div class="field">
+        <label>Department</label>
+        <select id="fDept">
+          <option>Operations</option>
+          <option>Marketing</option>
+          <option>Finance</option>
+          <option>Human Resources</option>
+          <option>Culinary / Back of House</option>
+          <option>Area Management</option>
+          <option>IT</option>
+          <option>Executive / Leadership</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field" id="deptOtherField" style="display:none;">
+        <label>Specify department</label>
+        <input type="text" id="fDeptOther" placeholder="e.g. Franchise Development">
+      </div>
+      <div class="field">
+        <label>Booked by</label>
+        <input type="text" id="fBookedBy" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Start time</label>
+          <select id="fStart"></select>
+        </div>
+        <div class="field">
+          <label>End time</label>
+          <select id="fEnd"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Number of pax</label>
+        <input type="number" id="fPax" min="1" max="40" value="4">
+      </div>
+      <div class="field">
+        <label>Other needs</label>
+        <div class="checks">
+          <label class="check"><input type="checkbox" value="Projector"> Projector</label>
+          <label class="check"><input type="checkbox" value="Extension wires"> Extension wires</label>
+          <label class="check"><input type="checkbox" value="Strong internet"> Strong internet</label>
+          <label class="check"><input type="checkbox" value="Whiteboard"> Whiteboard</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <textarea id="fNotes" rows="2" placeholder="Anything else the room needs to be ready for?"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmBtn">Confirm booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const WEBAPP_URL = 'https://script.google.com/a/macros/theabacagroup.com/s/AKfycbwtVRP3Iv6t9I2w4NZEmKdIRm2XISUjWVPQgyJF-dNzFVgFvEiqfLWPM--5imGuDfdBiQ/exec';
+const DEPT_COLORS = {
+  'Operations':'#2F4A3B','Marketing':'#A8503C','Finance':'#3B5C82','Human Resources':'#7A5C9E',
+  'Culinary / Back of House':'#C99A3B','Area Management':'#4E7A6B','IT':'#5B6470',
+  'Executive / Leadership':'#8C2F39','Other':'#6B6B6B'
+};
+const START_HOUR = 8, END_HOUR = 20; // 8am - 8pm
+let bookings = [];
+let weekStart = startOfWeek(new Date());
+
+function startOfWeek(d){
+  const nd = new Date(d);
+  const day = nd.getDay(); // 0 Sun
+  const diff = day === 0 ? -6 : 1 - day; // Monday start
+  nd.setDate(nd.getDate() + diff);
+  nd.setHours(0,0,0,0);
+  return nd;
+}
+function fmtDate(d){ return d.toISOString().slice(0,10); }
+function fmtDayLabel(d){ return d.toLocaleDateString('en-US',{weekday:'short'}); }
+function fmtRange(a,b){
+  const opts={month:'short',day:'numeric'};
+  return a.toLocaleDateString('en-US',opts) + ' – ' + b.toLocaleDateString('en-US', b.getFullYear()!==a.getFullYear()?{...opts,year:'numeric'}:opts) + ', ' + b.getFullYear();
+}
+function timeOptions(){
+  let out = [];
+  for(let h=START_HOUR; h<=END_HOUR; h++){
+    for(let m of [0,30]){
+      if(h===END_HOUR && m===30) continue;
+      out.push(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));
+    }
+  }
+  return out;
+}
+function to12h(t){
+  let [h,m] = t.split(':').map(Number);
+  const ap = h>=12?'PM':'AM';
+  h = h%12; if(h===0) h=12;
+  return h + (m? ':'+String(m).padStart(2,'0') : '') + ' ' + ap;
+}
+function timeToMin(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
+
+let storageAvailable = true;
+let setupNeeded = WEBAPP_URL.indexOf('PASTE_YOUR') === 0;
+
+function withTimeout(promise, ms){
+  return Promise.race([
+    promise,
+    new Promise((_, reject)=> setTimeout(()=> reject(new Error('timeout')), ms))
+  ]);
+}
+
+async function loadBookings(){
+  if(setupNeeded){ bookings = []; return; }
+  try{
+    const res = await withTimeout(fetch(WEBAPP_URL, {method:'GET'}), 8000);
+    const data = await res.json();
+    bookings = data.map(r => ({
+      id: r.id, department: r.department, date: r.date, start: r.start, end: r.end,
+      pax: Number(r.pax), bookedBy: r.bookedBy || '', notes: r.notes || '',
+      needs: r.needs ? String(r.needs).split(',').map(s=>s.trim()).filter(Boolean) : [],
+      createdAt: r.createdAt
+    }));
+  }catch(e){
+    storageAvailable = false;
+    bookings = [];
+  }
+}
+async function addBookingRemote(booking){
+  if(setupNeeded) return;
+  try{
+    await withTimeout(fetch(WEBAPP_URL, {
+      method:'POST',
+      mode:'no-cors',
+      body: JSON.stringify({ action:'add', booking })
+    }), 8000);
+  }catch(e){
+    storageAvailable = false;
+  }
+}
+async function deleteBookingRemote(id){
+  if(setupNeeded) return;
+  try{
+    await withTimeout(fetch(WEBAPP_URL, {
+      method:'POST',
+      mode:'no-cors',
+      body: JSON.stringify({ action:'delete', id })
+    }), 8000);
+  }catch(e){
+    storageAvailable = false;
+  }
+}
+
+function deptColor(name){ return DEPT_COLORS[name] || '#5C6B60'; }
+
+function renderLegend(){
+  const el = document.getElementById('legend');
+  el.innerHTML = Object.entries(DEPT_COLORS).map(([k,v])=>
+    `<span><i style="background:${v}"></i>${k}</span>`).join('');
+}
+
+function renderWeekRange(){
+  const end = new Date(weekStart); end.setDate(end.getDate()+6);
+  document.getElementById('weekRange').textContent = fmtRange(weekStart, end);
+}
+
+function renderGrid(){
+  const days = [];
+  for(let i=0;i<7;i++){ const d=new Date(weekStart); d.setDate(d.getDate()+i); days.push(d); }
+  const todayStr = fmtDate(new Date());
+
+  let html = '<div class="schedule">';
+  html += '<div class="corner"></div>';
+  days.forEach(d=>{
+    const isToday = fmtDate(d)===todayStr;
+    html += `<div class="daycol ${isToday?'today':''}"><div class="dname">${fmtDayLabel(d)}</div><div class="dnum">${d.getDate()}</div></div>`;
+  });
+
+  const nowD = new Date();
+  const nowMin = nowD.getHours()*60 + nowD.getMinutes();
+
+  for(let h=START_HOUR; h<END_HOUR; h++){
+    html += `<div class="hourlabel">${to12h(String(h).padStart(2,'0')+':00')}</div>`;
+    days.forEach(d=>{
+      const dateStr = fmtDate(d);
+      const slotStart = h*60, slotEnd = slotStart+60;
+      const isPast = dateStr < todayStr || (dateStr === todayStr && slotEnd <= nowMin);
+      const hits = bookings.filter(b=>b.date===dateStr && timeToMin(b.start)<slotEnd && timeToMin(b.end)>slotStart);
+      if(hits.length){
+        const blocks = hits.map(b=>{
+          const color = deptColor(b.department);
+          return `<div class="block" style="background:${color}" data-id="${b.id}" title="${b.department}, ${to12h(b.start)}–${to12h(b.end)}">
+            <strong>${b.department}</strong>${to12h(b.start)}–${to12h(b.end)}
+          </div>`;
+        }).join('');
+        html += `<div class="cell booked" data-date="${dateStr}" data-hour="${h}">${blocks}</div>`;
+      } else {
+        html += `<div class="cell ${isPast?'past':''}" data-date="${dateStr}" data-hour="${h}" ${isPast?'title="This time has already passed"':''}></div>`;
+      }
+    });
+  }
+  html += '</div>';
+  document.getElementById('scheduleGrid').innerHTML = html;
+
+  document.querySelectorAll('.cell:not(.booked):not(.past)').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      openModal(c.dataset.date, c.dataset.hour);
+    });
+  });
+  document.querySelectorAll('.block').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const bk = bookings.find(x=>x.id===b.dataset.id);
+      if(bk) alert(
+        `${bk.department}\n${bk.date}, ${to12h(bk.start)}–${to12h(bk.end)}\nPax: ${bk.pax}\nBooked by: ${bk.bookedBy||'—'}\nNeeds: ${(bk.needs||[]).join(', ')||'None'}${bk.notes? '\nNotes: '+bk.notes:''}`
+      );
+    });
+  });
+}
+
+function renderList(){
+  const el = document.getElementById('bookingList');
+  const now = new Date(); now.setHours(0,0,0,0);
+  const upcoming = bookings
+    .filter(b=> new Date(b.date+'T'+b.end) >= now)
+    .sort((a,b)=> (a.date+a.start).localeCompare(b.date+b.start));
+
+  if(!upcoming.length){
+    el.innerHTML = '<div class="empty">No upcoming bookings yet. Be the first to reserve the room.</div>';
+    return;
+  }
+  el.innerHTML = upcoming.map(b=>{
+    const d = new Date(b.date+'T00:00:00');
+    const dateLabel = d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    const needs = (b.needs||[]).map(n=>`<span class="tag">${n}</span>`).join('');
+    return `<div class="booking-row">
+      <div>
+        <div class="dept">${b.department} · ${dateLabel}, ${to12h(b.start)}–${to12h(b.end)}</div>
+        <div class="meta">${b.pax} pax${b.bookedBy? ' · Booked by '+b.bookedBy:''}</div>
+        <div>${needs}</div>
+      </div>
+      <button class="del" data-id="${b.id}">Cancel</button>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('.del').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      if(!confirm('Cancel this booking?')) return;
+      bookings = bookings.filter(b=>b.id!==btn.dataset.id);
+      renderAll();
+      deleteBookingRemote(btn.dataset.id);
+    });
+  });
+}
+
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 3200);
+}
+
+function renderAll(){
+  renderWeekRange();
+  renderGrid();
+  renderList();
+}
+
+function populateTimeSelects(){
+  const opts = timeOptions();
+  const s = document.getElementById('fStart'), e = document.getElementById('fEnd');
+  s.innerHTML = opts.map(t=>`<option value="${t}">${to12h(t)}</option>`).join('');
+  e.innerHTML = opts.map(t=>`<option value="${t}">${to12h(t)}</option>`).join('');
+  s.value = '09:00'; e.value = '10:00';
+}
+
+function openModal(date, hour){
+  document.getElementById('errmsg').style.display='none';
+  document.getElementById('bookForm').reset();
+  document.getElementById('deptOtherField').style.display = 'none';
+  document.getElementById('fPax').value = 4;
+  const dateInput = document.getElementById('fDate');
+  dateInput.value = date || fmtDate(new Date());
+  if(hour !== undefined){
+    document.getElementById('fStart').value = String(hour).padStart(2,'0')+':00';
+    document.getElementById('fEnd').value = String(Number(hour)+1).padStart(2,'0')+':00';
+  } else {
+    document.getElementById('fStart').value = '09:00';
+    document.getElementById('fEnd').value = '10:00';
+  }
+  document.getElementById('overlay').style.display='flex';
+}
+function closeModal(){ document.getElementById('overlay').style.display='none'; }
+
+document.getElementById('openBookBtn').addEventListener('click', ()=>openModal());
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+document.getElementById('overlay').addEventListener('click', (e)=>{ if(e.target.id==='overlay') closeModal(); });
+
+document.getElementById('fStart').addEventListener('change', ()=>{
+  const s = document.getElementById('fStart'), e = document.getElementById('fEnd');
+  if(timeToMin(e.value) <= timeToMin(s.value)){
+    const opts = Array.from(s.options).map(o=>o.value);
+    const idx = opts.indexOf(s.value);
+    e.value = opts[Math.min(idx+2, opts.length-1)]; // bump end ~1hr past new start
+  }
+});
+
+document.getElementById('fDept').addEventListener('change', (e)=>{
+  document.getElementById('deptOtherField').style.display = e.target.value==='Other' ? 'block':'none';
+});
+
+document.getElementById('prevWeek').addEventListener('click', ()=>{
+  weekStart.setDate(weekStart.getDate()-7); renderAll();
+});
+document.getElementById('nextWeek').addEventListener('click', ()=>{
+  weekStart.setDate(weekStart.getDate()+7); renderAll();
+});
+document.getElementById('todayBtn').addEventListener('click', ()=>{
+  weekStart = startOfWeek(new Date()); renderAll();
+});
+
+document.getElementById('confirmBtn').addEventListener('click', async ()=>{
+  const errEl = document.getElementById('errmsg');
+  errEl.style.display='none';
+
+  let dept = document.getElementById('fDept').value;
+  if(dept==='Other'){
+    const other = document.getElementById('fDeptOther').value.trim();
+    if(!other){ errEl.textContent='Please specify the department.'; errEl.style.display='block'; return; }
+    dept = other;
+  }
+  const date = document.getElementById('fDate').value;
+  const start = document.getElementById('fStart').value;
+  const end = document.getElementById('fEnd').value;
+  const pax = Number(document.getElementById('fPax').value);
+  const bookedBy = document.getElementById('fBookedBy').value.trim();
+  const notes = document.getElementById('fNotes').value.trim();
+  const needs = Array.from(document.querySelectorAll('.check input:checked')).map(c=>c.value);
+
+  if(!date){ errEl.textContent='Please choose a date.'; errEl.style.display='block'; return; }
+  if(timeToMin(end) <= timeToMin(start)){ errEl.textContent='End time must be after start time.'; errEl.style.display='block'; return; }
+  if(!pax || pax<1){ errEl.textContent='Please enter number of pax.'; errEl.style.display='block'; return; }
+
+  const conflict = bookings.some(b => b.date===date && timeToMin(b.start) < timeToMin(end) && timeToMin(b.end) > timeToMin(start));
+  if(conflict){
+    errEl.textContent = 'That slot overlaps an existing booking. Pick a different time.';
+    errEl.style.display='block';
+    return;
+  }
+
+  bookings.push({
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    department: dept, date, start, end, pax, bookedBy, notes, needs,
+    createdAt: new Date().toISOString()
+  });
+
+  // Update the screen right away — don't let a slow/stuck network call block this.
+  closeModal();
+  renderAll();
+  showToast(`Booked: ${dept}, ${date} ${to12h(start)}–${to12h(end)}`);
+
+  addBookingRemote(bookings[bookings.length-1]);
+});
+
+(async function init(){
+  populateTimeSelects();
+  renderLegend();
+  if(setupNeeded){
+    document.getElementById('setupBanner').style.display = 'block';
+  }
+  await loadBookings();
+  renderAll();
+})();
+</script>
+</body>
+</html>
