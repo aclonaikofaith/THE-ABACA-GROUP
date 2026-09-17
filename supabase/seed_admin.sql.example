@@ -1,0 +1,11 @@
+-- Bootstrapping the first admin.
+--
+-- Copy this file, put YOUR email in, and run it once in the Supabase SQL editor
+-- (Dashboard > SQL Editor) BEFORE your first login attempt. RLS blocks
+-- inserts into app_users to admins, and there are none yet — the SQL editor
+-- runs as the service role, which is how you break the circle.
+
+insert into app_users (email, display_name, role, active)
+values (lower('you@example.com'), 'Your Name', 'admin', true)
+on conflict (email) do update
+  set role = 'admin', active = true;
